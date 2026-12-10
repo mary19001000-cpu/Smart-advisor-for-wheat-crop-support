@@ -1,0 +1,18 @@
+{
+  "name": "درع الغابة - مستشار مزارعي القمح في سوريا",
+  "short_name": "درع القمح",
+  "description": "تطبيق ذكي لمزارعي القمح في سوريا يقدم إرشادات الري والتسميد بناءً على الطقس الحي والتربة والدعم الميداني.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f4f7f5",
+  "theme_color": "#1b4332",
+  "dir": "rtl",
+  "lang": "ar",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

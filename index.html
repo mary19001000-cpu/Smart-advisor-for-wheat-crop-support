@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#1b4332">
+    <meta name="description" content="تطبيق درع الغابة لمزارعي القمح في سوريا - إرشادات الري والتسميد الفورية بناءً على الطقس الحي والتربة والدعم الميداني">
+    <link rel="manifest" href="manifest.json">
+    <title>درع الغابة | مستشار القمح الذكي - سوريا</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #1b4332;
+            --primary-light: #2d6a4f;
+            --accent: #d4a373;
+            --wheat: #e9c46a;
+            --bg: #f4f7f5;
+            --card-bg: #ffffff;
+            --text: #1f2937;
+            --danger: #dc2626;
+            --warning: #d97706;
+            --success: #16a34a;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            padding-bottom: 40px;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            padding: 20px 15px;
+            text-align: center;
+            border-bottom-left-radius: 24px;
+            border-bottom-right-radius: 24px;
+            box-shadow: 0 4px 15px rgba(27, 67, 50, 0.2);
+        }
+
+        .logo-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.15);
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            margin-bottom: 8px;
+            color: var(--wheat);
+            font-weight: 700;
+        }
+
+        header h1 {
+            font-size: 1.4rem;
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+
+        header p {
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 15px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 18px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .card-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .location-box {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .btn-gps {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: 0.2s;
+        }
+
+        .btn-gps:active { transform: scale(0.98); }
+
+        select, input, textarea {
+            width: 100%;
+            padding: 11px 12px;
+            border: 1.5px solid #d1d5db;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            background: #f9fafb;
+            outline: none;
+        }
+
+        select:focus, input:focus, textarea:focus {
+            border-color: var(--primary-light);
+            background: #fff;
+        }
+
+        .coords-status {
+            font-size: 0.8rem;
+            color: var(--primary-light);
+            background: #ecfdf5;
+            padding: 6px 10px;
+            border-radius: 8px;
+            text-align: center;
+            display: none;
+        }
+
+        .weather-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            text-align: center;
+        }
+
+        .weather-item {
+            background: #f8fafc;
+            padding: 12px 8px;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .weather-item i {
+            font-size: 1.3rem;
+            color: var(--primary-light);
+            margin-bottom: 5px;
+        }
+
+        .weather-val {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: var(--text);
+        }
+
+        .weather-lbl {
+            font-size: 0.75rem;
+            color: #64748b;
+        }
+
+        .rain-forecast {
+            margin-top: 12px;
+            background: #eff6ff;
+            border-right: 4px solid #3b82f6;
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            color: #1e40af;
+            font-weight: 600;
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+            color: #374151;
+        }
+
+        .advice-box {
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .advice-irrigate { background: #eff6ff; border-right: 4px solid #2563eb; }
+        .advice-fert { background: #fefce8; border-right: 4px solid #ca8a04; }
+        .advice-alert { background: #fef2f2; border-right: 4px solid #dc2626; }
+
+        .advice-box strong {
+            display: block;
+            margin-bottom: 3px;
+            font-size: 0.95rem;
+        }
+
+        .photo-upload-area {
+            border: 2px dashed #9ca3af;
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            background: #f9fafb;
+            margin-bottom: 12px;
+        }
+
+        .photo-upload-area i {
+            font-size: 1.8rem;
+            color: var(--primary-light);
+            margin-bottom: 5px;
+        }
+
+        #preview-img {
+            max-width: 100%;
+            max-height: 200px;
+            border-radius: 10px;
+            margin-top: 10px;
+            display: none;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .action-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .btn-wa {
+            background: #25D366;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn-sms {
+            background: #0284c7;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn-share-img {
+            grid-column: span 2;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 11px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        footer {
+            text-align: center;
+            font-size: 0.8rem;
+            color: #6b7280;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo-badge"><i class="fas fa-seedling"></i> مشروع درع الغابة - سوريا</div>
+    <h1>مستشار مزارعي القمح الذكي</h1>
+    <p>رصد الطقس الحي • إدارة الري والتسميد • الدعم الميداني الفوري</p>
+</header>
+
+<div class="container">
+
+    <div class="card">
+        <div class="card-title"><i class="fas fa-map-marker-alt"></i> 1. موقع الحقل الزراعي</div>
+        <div class="location-box">
+            <button class="btn-gps" onclick="getGPSLocation()">
+                <i class="fas fa-crosshairs"></i> تحديد موقعي بدقة (GPS)
+            </button>
+            <div id="coords-display" class="coords-status"></div>
+            
+            <div class="form-group" style="margin-bottom: 0;">
+                <label>أو اختر المنطقة / المحافظة يدوياً:</label>
+                <select id="region-select" onchange="selectManualRegion()">
+                    <option value="35.0619,36.3422">مصياف وريف حماة الغربي</option>
+                    <option value="35.1318,36.7578">سهل الغاب وحماة</option>
+                    <option value="34.7324,36.7137">حمص وريفها</option>
+                    <option value="36.2021,37.1343">حلب والريف الشمالي</option>
+                    <option value="35.9306,36.6339">إدلب وسهل الروج</option>
+                    <option value="36.5072,40.7485">الحسكة والجزيرة السورية</option>
+                    <option value="35.9594,39.0079">الرقة وحوض الفرات</option>
+                    <option value="35.3359,40.1408">دير الزور</option>
+                    <option value="32.6252,36.1061">درعا وسهل حوران</option>
+                    <option value="33.5138,36.2765">ريف دمشق</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-title"><i class="fas fa-cloud-sun-rain"></i> 2. حالة الطقس وتوقعات الأمطار الحية</div>
+        <div class="weather-grid">
+            <div class="weather-item">
+                <i class="fas fa-temperature-half"></i>
+                <div class="weather-val" id="temp-val">--°C</div>
+                <div class="weather-lbl">الحرارة الحالية</div>
+            </div>
+            <div class="weather-item">
+                <i class="fas fa-droplet"></i>
+                <div class="weather-val" id="hum-val">--%</div>
+                <div class="weather-lbl">الرطوبة النسبية</div>
+            </div>
+            <div class="weather-item">
+                <i class="fas fa-wind"></i>
+                <div class="weather-val" id="wind-val">-- كم/س</div>
+                <div class="weather-lbl">سرعة الرياح</div>
+            </div>
+        </div>
+        <div class="rain-forecast" id="rain-status">
+            جاري جلب بيانات الأمطار المتوقعة للأيام القادمة...
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-title"><i class="fas fa-layer-group"></i> 3. بيانات التربة ومرحلة نمو القمح</div>
+        
+        <div class="form-group">
+            <label>مرحلة نمو القمح الحالية:</label>
+            <select id="growth-stage" onchange="generateAdvice()">
+                <option value="sowing">الزراعة والإنبات (بداية الموسم)</option>
+                <option value="tillering" selected>التفريع (نمو الأشطاء)</option>
+                <option value="stem">الاستطالة (ارتفاع الساق)</option>
+                <option value="heading">طرد السنابل والإزهار</option>
+                <option value="ripening">امتلاء الحبوب والنضج</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>نوع التربة في الحقل:</label>
+            <select id="soil-type" onchange="generateAdvice()">
+                <option value="clay">تربة طينية ثقيلة (تحتفظ بالرطوبة)</option>
+                <option value="loam" selected>تربة طميية / حمراء خصبة (متوازنة)</option>
+                <option value="sandy">تربة رملية / خفيفة (سريعة الجفاف)</option>
+                <option value="calcareous">تربة كلسية</option>
+            </select>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 0;">
+            <label>نظام الزراعة:</label>
+            <select id="irrigation-type" onchange="generateAdvice()">
+                <option value="rainfed">بعل (يعتمد على الأمطار)</option>
+                <option value="irrigated" selected>مروي / ري تكميلي</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-title"><i class="fas fa-brain"></i> 4. التوصيات الفورية للري والتسميد</div>
+        <div id="advice-container"></div>
+    </div>
+
+    <div class="card">
+        <div class="card-title"><i class="fas fa-headset"></i> 5. طلب دعم ميداني / الإبلاغ عن آفة</div>
+        <p style="font-size: 0.83rem; color: #4b5563; margin-bottom: 12px;">
+            التقط صورة للمحصول أو الإصابة الحشرية/الفطرية، وسيتم إرفاق موقعك الجغرافي الدقيق لتتمكن فرق التنمية الزراعية من مساعدتك أو زيارة الحقل.
+        </p>
+
+        <div class="form-group">
+            <label>رقم هاتف الدعم / التنمية الزراعية:</label>
+            <input type="tel" id="support-phone" value="+963900000000" placeholder="أدخل رقم الدعم الزراعي مع رمز الدولة">
+        </div>
+
+        <div class="form-group">
+            <label>وصف الحالة أو المشكلة في الحقل:</label>
+            <textarea id="issue-desc" rows="2" placeholder="مثال: اصفرار في أوراق القمح، أو ظهور حشرة السونة، أرجو الكشف الميداني..."></textarea>
+        </div>
+
+        <div class="photo-upload-area" onclick="document.getElementById('crop-photo').click()">
+            <i class="fas fa-camera"></i>
+            <div style="font-weight: 700; font-size: 0.9rem;">اضغط لالتقاط صورة للمحصول أو الآفة</div>
+            <div style="font-size: 0.75rem; color: #6b7280;">يدعم الكاميرا المباشرة أو الاستوديو</div>
+            <input type="file" id="crop-photo" accept="image/*" capture="environment" style="display: none;" onchange="previewPhoto(event)">
+            <img id="preview-img" alt="معاينة الصورة">
+        </div>
+
+        <div class="action-buttons">
+            <button class="btn-wa" onclick="sendWhatsApp()">
+                <i class="fab fa-whatsapp"></i> إرسال واتساب
+            </button>
+            <button class="btn-sms" onclick="sendSMS()">
+                <i class="fas fa-sms"></i> رسالة SMS
+            </button>
+            <button class="btn-share-img" onclick="shareWithImage()">
+                <i class="fas fa-share-nodes"></i> مشاركة الصورة + الموقع للتطبيقات
+            </button>
+        </div>
+    </div>
+
+    <footer>
+        تطوير برنامج <strong>درع الغابة السوري</strong> • لدعم الأمن الغذائي ومزارعي القمح 🌾
+    </footer>
+</div>
+
+<script>
+let currentLat = 35.0619;
+let currentLon = 36.3422;
+let locationName = "مصياف وريف حماة الغربي";
+let isExactGPS = false;
+
+let weatherData = {
+    temp: 15,
+    humidity: 60,
+    wind: 10,
+    rainNext3Days: 0
+};
+
+window.onload = () => {
+    fetchWeather(currentLat, currentLon);
+};
+
+function getGPSLocation() {
+    const statusEl = document.getElementById('coords-display');
+    statusEl.style.display = 'block';
+    statusEl.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري تحديد إحداثيات الحقل عبر الأقمار الصناعية...';
+
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+            (position) => {
+                currentLat = position.coords.latitude.toFixed(5);
+                currentLon = position.coords.longitude.toFixed(5);
+                isExactGPS = true;
+                locationName = `إحداثيات GPS (${currentLat}, ${currentLon})`;
+                statusEl.innerHTML = `<i class="fas fa-check-circle"></i> تم تحديد موقعك بدقة: <b>${currentLat} , ${currentLon}</b>`;
+                fetchWeather(currentLat, currentLon);
+            },
+            (error) => {
+                statusEl.innerHTML = '⚠️ تعذر الوصول للـ GPS. يرجى تفعيل الموقع في الهاتف أو اختيار المنطقة يدوياً.';
+            },
+            { enableHighAccuracy: true }
+        );
+    } else {
+        statusEl.innerHTML = '⚠️ المتصفح لا يدعم تحديد الموقع الجغرافي.';
+    }
+}
+
+function selectManualRegion() {
+    const select = document.getElementById('region-select');
+    const coords = select.value.split(',');
+    currentLat = parseFloat(coords[0]);
+    currentLon = parseFloat(coords[1]);
+    isExactGPS = false;
+    locationName = select.options[select.selectedIndex].text;
+    document.getElementById('coords-display').style.display = 'none';
+    fetchWeather(currentLat, currentLon);
+}
+
+async function fetchWeather(lat, lon) {
+    try {
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,wind_speed_10m&daily=precipitation_sum&timezone=auto&forecast_days=4`;
+        const response = await fetch(url);
+        const data = await response.json();
+
+        weatherData.temp = Math.round(data.current.temperature_2m);
+        weatherData.humidity = Math.round(data.current.relative_humidity_2m);
+        weatherData.wind = Math.round(data.current.wind_speed_10m);
+
+        const rains = data.daily.precipitation_sum;
+        weatherData.rainNext3Days = (rains[0] + rains[1] + rains[2]).toFixed(1);
+
+        document.getElementById('temp-val').innerText = `${weatherData.temp}°C`;
+        document.getElementById('hum-val').innerText = `${weatherData.humidity}%`;
+        document.getElementById('wind-val').innerText = `${weatherData.wind} كم/س`;
+
+        const rainBox = document.getElementById('rain-status');
+        if (weatherData.rainNext3Days > 5) {
+            rainBox.innerHTML = `🌧️ <b>تنبيه هطول مطري:</b> متوقع هطول حوالي <b>${weatherData.rainNext3Days} ملم</b> خلال الـ 72 ساعة القادمة.`;
+            rainBox.style.background = '#dbeafe';
+        } else if (weatherData.rainNext3Days > 0.5) {
+            rainBox.innerHTML = `🌦️ <b>زخات خفيفة:</b> متوقع أمطار خفيفة (${weatherData.rainNext3Days} ملم) خلال 3 أيام.`;
+        } else {
+            rainBox.innerHTML = `☀️ <b>استقرار جوي:</b> لا توجد أمطار مؤثرة متوقعة خلال الـ 72 ساعة القادمة.`;
+        }
+
+        generateAdvice();
+    } catch (error) {
+        document.getElementById('rain-status').innerText = 'تعذر الاتصال بخادم الطقس، يتم عرض التوصيات بناءً على بيانات التربة.';
+        generateAdvice();
+    }
+}
+
+function generateAdvice() {
+    const stage = document.getElementById('growth-stage').value;
+    const soil = document.getElementById('soil-type').value;
+    const system = document.getElementById('irrigation-type').value;
+    const container = document.getElementById('advice-container');
+
+    let irrigationText = "";
+    let fertText = "";
+    let alertText = "";
+
+    if (weatherData.rainNext3Days >= 8) {
+        irrigationText = "أوقف الري التكميلي فوراً؛ كمية الأمطار المتوقعة خلال 3 أيام كافية جداً وستوفر عليك تكاليف المحروقات والمياه.";
+    } else if (system === 'rainfed') {
+        irrigationText = "الزراعة بعلية: يُنصح بحراثة سطحية خفيفة بين الخطوط عند الجفاف لتقليل تبخر رطوبة التربة.";
+    } else {
+        if (soil === 'sandy') {
+            irrigationText = "التربة رملية سريعة الفقد للماء: أعطِ ريات خفيفة ومتقاربة (كل 7-10 أيام) خاصة في مرحلة طرد السنابل.";
+        } else if (soil === 'clay') {
+            irrigationText = "التربة طينية تحتفظ بالماء: باعد بين الريات (كل 15-20 يوماً) وتجنب إغراق التربة لمنع اختناق الجذور.";
+        } else {
+            irrigationText = "التربة متوازنة: يُنصح بالري التكميلي المعتدل عند جفاف الطبقة السطحية (عمق 5 سم) لضمان امتلاء الحبوب.";
+        }
+    }
+
+    if (stage === 'sowing') {
+        fertText = "إضافة السماد الفوسفاتي (سوبر فوسفات) والبوتاسي مع الدفعة الأولى من الآزوت عند الزراعة لتقوية المجموع الجذري.";
+    } else if (stage === 'tillering') {
+        fertText = weatherData.rainNext3Days > 2 && weatherData.rainNext3Days < 20
+            ? "فرصة مثالية! انثر الدفعة الأولى من سماد اليوريا (الآزوت) قبل الهطول المطري المتوقع مباشرة لضمان ذوبانه وامتصاصه."
+            : "موعد الدفعة الأولى من السماد الآزوتي (اليوريا) لتشجيع التفريع؛ يُفضل الري الخفيف بعد النثر مباشرة.";
+    } else if (stage === 'stem') {
+        fertText = "إضافة الدفعة الثانية من اليوريا لدعم استطالة الساق وتكوين سنابل طويلة. تجنب التسميد الآزوتي الزائد إذا كانت التربة خصبة جداً لمنع الرقاد.";
+    } else if (stage === 'heading') {
+        fertText = "توقف عن إضافة اليوريا الأرضية؛ يمكنك الرش الورقي بعناصر صغرى وأحماض أمينية لرفع نسبة العقد في السنبلة.";
+    } else {
+        fertText = "أوقف التسميد تماماً في مرحلة امتلاء الحبوب والنضج لتجنب تأخر الحصاد أو ضمور الحبوب.";
+    }
+
+    if (weatherData.wind > 18) {
+        alertText = `تحذير: سرعة الرياح (${weatherData.wind} كم/س) غير مناسبة إطلاقاً لرش المبيدات أو الأسمدة الورقية لتجنب انجراف الرذاذ.`;
+    } else if (weatherData.humidity > 75 && weatherData.temp >= 15 && weatherData.temp <= 25) {
+        alertText = "تنبيه وقائي: الرطوبة العالية والحرارة المعتدلة تزيد خطر الإصابة بمرض (الصدأ الأصفر). افحص الأوراق جيداً.";
+    } else if (weatherData.temp > 28 && stage === 'heading') {
+        alertText = "تنبيه من حشرة السونة والمنّ: ارتفاع الحرارة ينشط الحشرات الثاقبة الماصة للسنابل. راقب الحقل صباحاً.";
+    } else {
+        alertText = "الظروف الجوية مستقرة ومناسبة لعمليات المراقبة الحقلية والرش الوقائي عند الحاجة.";
+    }
+
+    container.innerHTML = `
+        <div class="advice-box advice-irrigate">
+            <strong><i class="fas fa-water"></i> توصية الري:</strong>
+            ${irrigationText}
+        </div>
+        <div class="advice-box advice-fert">
+            <strong><i class="fas fa-flask"></i> برنامج التسميد:</strong>
+            ${fertText}
+        </div>
+        <div class="advice-box advice-alert">
+            <strong><i class="fas fa-shield-virus"></i> الوقاية والآفات:</strong>
+            ${alertText}
+        </div>
+    `;
+}
+
+let selectedFile = null;
+function previewPhoto(event) {
+    const file = event.target.files[0];
+    if (file) {
+        selectedFile = file;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const img = document.getElementById('preview-img');
+            img.src = e.target.result;
+            img.style.display = 'block';
+        };
+        reader.readAsDataURL(file);
+    }
+}
+
+function buildReportMessage() {
+    const desc = document.getElementById('issue-desc').value || "طلب استشارة زراعية وكشف ميداني على محصول القمح.";
+    const stageText = document.getElementById('growth-stage').options[document.getElementById('growth-stage').selectedIndex].text;
+    const mapsLink = `https://maps.google.com/?q=${currentLat},${currentLon}`;
+
+    return `🌾 *بلاغ دعم زراعي - درع الغابة*
+` +
+           `📍 *الموقع:* ${locationName}
+` +
+           `🗺️ *رابط الخريطة:* ${mapsLink}
+` +
+           `🌱 *مرحلة القمح:* ${stageText}
+` +
+           `🌡️ *الطقس:* ${weatherData.temp}°C | رطوبة ${weatherData.humidity}%
+` +
+           `📝 *الحالة:* ${desc}
+` +
+           (selectedFile ? `📸 *(مرفق صورة للمحصول/الآفة)*` : ``);
+}
+
+function sendWhatsApp() {
+    const phone = document.getElementById('support-phone').value.replace(/[^0-9]/g, '');
+    const msg = encodeURIComponent(buildReportMessage());
+    const waUrl = phone ? `https://wa.me/${phone}?text=${msg}` : `https://wa.me/?text=${msg}`;
+    window.open(waUrl, '_blank');
+}
+
+function sendSMS() {
+    const phone = document.getElementById('support-phone').value.trim();
+    const plainMsg = buildReportMessage().replace(/\*/g, '');
+    const smsUrl = `sms:${phone}?body=${encodeURIComponent(plainMsg)}`;
+    window.location.href = smsUrl;
+}
+
+async function shareWithImage() {
+    const plainMsg = buildReportMessage().replace(/\*/g, '');
+    if (navigator.share) {
+        try {
+            const shareData = {
+                title: 'بلاغ زراعي - درع الغابة',
+                text: plainMsg
+            };
+            if (selectedFile && navigator.canShare && navigator.canShare({ files: [selectedFile] })) {
+                shareData.files = [selectedFile];
+            }
+            await navigator.share(shareData);
+        } catch (err) {
+            console.log('تم إلغاء المشاركة', err);
+        }
+    } else {
+        alert('متصفحك لا يدعم المشاركة المباشرة للملفات، استخدم زر واتساب وأرفق الصورة يدوياً من المعرض.');
+    }
+}
+</script>
+
+</body>
+</html>
